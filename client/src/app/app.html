@@ -1,0 +1,10 @@
+<h1>{{ title() }}</h1>
+<h2>המזווה שלי</h2>
+
+<ul>
+  @for (item of items(); track item.id) {
+    <li>{{ item.name }} | {{ item.zone }} | {{ item.kosher }}</li>
+  }
+</ul>
+
+<router-outlet />
