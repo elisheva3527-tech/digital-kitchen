@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using server.Data;
 using server.Models;
 
 namespace server.Controllers;
@@ -7,17 +9,16 @@ namespace server.Controllers;
 [Route("api/[controller]")]
 public class PantryController : ControllerBase
 {
-    private static List<PantryItem> items = new List<PantryItem>
-    {
-        new PantryItem { Id = 1, Name = "פילה סלמון", Zone = "מקפיא", Kosher = "פרווה", InStock = true },
-        new PantryItem { Id = 2, Name = "שמנת מתוקה", Zone = "מקרר", Kosher = "חלבי", InStock = true },
-        new PantryItem { Id = 3, Name = "שמן זית", Zone = "ארון יבש", Kosher = "פרווה", InStock = true }
+    private readonly AppDbContext _db;
 
-    };
+    public PantryController(AppDbContext db)
+    {
+        _db = db;
+    }
 
     [HttpGet]
-    public List<PantryItem> GetAll()
+    public async Task<List<PantryItem>> GetAll()
     {
-        return items;
+        return await _db.PantryItems.OrderBy(item => item.Id).ToListAsync();
     }
 }
