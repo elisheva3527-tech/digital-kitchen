@@ -19,4 +19,10 @@ public class PantryItem
 
     [Column("in_stock")]
     public bool InStock { get; set; }
+
+        [Column("quantity")]
+    public decimal Quantity { get; set; }
+
+    [Column("unit")]
+    public string Unit { get; set; } = "";
 }

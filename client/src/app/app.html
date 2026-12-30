@@ -1,10 +1,189 @@
-<h1>{{ title() }}</h1>
-<h2>המזווה שלי</h2>
+<!-- כותרת עליונה -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">✦</span>
+      <div>
+        <span class="brand-name">המטבח הדיגיטלי</span>
+        <span class="brand-sub">מזווה, מתכונים ו-AI</span>
+      </div>
+    </div>
+    <nav class="top-nav">
+      <a href="#pantry">המזווה שלי</a>
+      <a href="#recipe">יצירת מתכון</a>
+    </nav>
+  </div>
+</header>
 
-<ul>
-  @for (item of items(); track item.id) {
-    <li>{{ item.name }} | {{ item.zone }} | {{ item.kosher }}</li>
+<!-- אזור הפתיחה -->
+<section class="hero">
+  <div class="hero-content">
+    <div>
+      <span class="eyebrow">המזווה שלך • המנות שלך • לפי כשרות</span>
+      <h1>לבשל מה שיש בבית,<br>ברמה של מסעדת שף.</h1>
+      <p>האתר מכיר את המוצרים שיש לך במזווה, ויוצר מהם מתכון שמתאים לסוג הארוחה.</p>
+      <div class="hero-buttons">
+        <a class="btn btn-brass" href="#recipe">צרי לי מתכון</a>
+        <a class="btn btn-light" href="#pantry">למזווה שלי</a>
+      </div>
+    </div>
+
+    <aside class="hero-card">
+      <h3>תמונת מצב במטבח</h3>
+      <div class="hero-row"><span>מוצרים במזווה</span><strong>{{ items().length }}</strong></div>
+      <div class="hero-row"><span>קיימים במלאי</span><strong>{{ inStockCount() }}</strong></div>
+    </aside>
+  </div>
+</section>
+
+<main class="container">
+  <!-- המזווה -->
+  <section id="pantry">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">ניהול מלאי</span>
+        <h2>המזווה שלי</h2>
+      </div>
+      <div class="filters">
+        @for (type of ['הכל', 'בשרי', 'חלבי', 'פרווה']; track type) {
+          <button class="filter-btn" [class.is-active]="kosherFilter() === type" (click)="kosherFilter.set(type)">
+            {{ type }}
+          </button>
+        }
+        <button class="btn btn-brass btn-small" (click)="openAdd()">+ הוספת מוצר</button>
+      </div>
+    </div>
+
+    @if (errorMessage() && !formItem()) {
+      <p class="error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="pantry-grid">
+      @for (item of filteredItems(); track item.id) {
+        <article class="pantry-card">
+          <span class="k-tag"
+                [class.k-meat]="item.kosher === 'בשרי'"
+                [class.k-dairy]="item.kosher === 'חלבי'"
+                [class.k-pareve]="item.kosher === 'פרווה'">{{ item.kosher }}</span>
+          <h3>{{ item.name }}</h3>
+          <p class="pantry-quantity">{{ item.quantity }} {{ item.unit }}</p>
+          <div class="pantry-meta">
+            <span>{{ item.zone }}</span>
+            <strong [class.is-out]="!item.inStock">{{ item.inStock ? 'קיים במלאי' : 'נגמר' }}</strong>
+          </div>
+          <div class="card-actions">
+            <button (click)="toggleStock(item)">{{ item.inStock ? 'סימון כנגמר' : 'חזר למלאי' }}</button>
+            <button (click)="openEdit(item)">עריכה</button>
+            <button class="danger" (click)="remove(item)">מחיקה</button>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty-state">אין מוצרים להצגה.</p>
+      }
+    </div>
+  </section>
+
+  <!-- יצירת מתכון בעזרת AI -->
+  <section id="recipe" class="recipe-box">
+    <span class="eyebrow">בעזרת בינה מלאכותית</span>
+    <h2>מה נבשל היום?</h2>
+    <p>בחרי סוג ארוחה, ונכין מתכון מהמוצרים שיש לך עכשיו במזווה.</p>
+
+    <div class="recipe-controls">
+      @for (type of kosherTypes; track type) {
+        <button class="filter-btn" [class.is-active]="recipeKosher() === type" (click)="recipeKosher.set(type)">
+          {{ type }}
+        </button>
+      }
+      <button class="btn btn-brass" [disabled]="isCreating()" (click)="createRecipe()">
+        {{ isCreating() ? 'מכין מתכון...' : 'צרי לי מתכון' }}
+      </button>
+    </div>
+
+    @if (recipeError()) {
+      <p class="error" role="alert">{{ recipeError() }}</p>
+    }
+  </section>
+
+  @if (recipe(); as r) {
+    <article class="recipe-card" aria-live="polite">
+      <span class="eyebrow">{{ r.minutes }} דקות הכנה</span>
+      <h2>{{ r.title }}</h2>
+      <p class="recipe-description">{{ r.description }}</p>
+
+      <div class="recipe-columns">
+        <div>
+          <h3>מצרכים</h3>
+          <ul>
+            @for (ingredient of r.ingredients; track $index) {
+              <li><span>{{ ingredient.name }}</span><span>{{ ingredient.amount }}</span></li>
+            }
+          </ul>
+        </div>
+        <div>
+          <h3>אופן ההכנה</h3>
+          <ol>
+            @for (step of r.steps; track $index) {
+              <li>{{ step }}</li>
+            }
+          </ol>
+        </div>
+      </div>
+
+      <p class="recipe-note">המתכון נוצר בבינה מלאכותית ועלול לכלול טעויות. בכל שאלה של כשרות יש לפנות לרב.</p>
+    </article>
   }
-</ul>
+</main>
+
+<!-- טופס הוספה ועריכה, מופיע רק כשיש מוצר פתוח -->
+@if (formItem(); as item) {
+  <div class="overlay">
+    <form class="form-box" role="dialog" aria-modal="true" aria-labelledby="form-title"
+          (submit)="$event.preventDefault(); save(item, name.value, zone.value, kosher.value, quantity.valueAsNumber, unit.value)">
+      <h2 id="form-title">{{ item.id === 0 ? 'הוספת מוצר' : 'עריכת מוצר' }}</h2>
+
+      <label for="name">שם המוצר</label>
+      <input id="name" #name [value]="item.name" required maxlength="60" pattern=".*\S.*" autocomplete="off">
+
+      <div class="form-row">
+        <div>
+          <label for="quantity">כמות</label>
+          <input id="quantity" #quantity type="number" min="0" step="any" required [value]="item.quantity">
+        </div>
+        <div>
+          <label for="unit">יחידת מידה</label>
+          <select id="unit" #unit>
+            @for (option of units; track option) {
+              <option [value]="option" [selected]="option === item.unit">{{ option }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <label for="zone">מקום אחסון</label>
+      <select id="zone" #zone>
+        @for (option of zones; track option) {
+          <option [value]="option" [selected]="option === item.zone">{{ option }}</option>
+        }
+      </select>
+
+      <label for="kosher">כשרות</label>
+      <select id="kosher" #kosher>
+        @for (option of kosherTypes; track option) {
+          <option [value]="option" [selected]="option === item.kosher">{{ option }}</option>
+        }
+      </select>
+
+      @if (errorMessage()) {
+        <p class="error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <div class="form-buttons">
+        <button type="submit" class="btn btn-brass">שמירה</button>
+        <button type="button" class="btn btn-plain" (click)="formItem.set(null)">ביטול</button>
+      </div>
+    </form>
+  </div>
+}
 
 <router-outlet />

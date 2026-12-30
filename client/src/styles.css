@@ -1,1 +1,59 @@
-/* You can add global styles to this file, and also import other style files */
+/* ===== צבעים, מהאתר הקודם ===== */
+:root {
+  --bg-linen: #F6F3EE;
+  --bg-paper: #FFFFFF;
+  --bg-dark: #161816;
+  --border-hair: #E3DDD3;
+  --ink-main: #1A1C19;
+  --ink-muted: #6A6963;
+  --brass: #B08D57;
+  --brass-text: #866636;
+  --terracotta: #9E472A;
+  --meat: #7C2321;
+  --meat-bg: #FBF3F2;
+  --dairy: #1E4976;
+  --dairy-bg: #F1F6FA;
+  --pareve: #26593F;
+  --pareve-bg: #F1F7F4;
+}
+
+/* ===== כללי ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+
+body {
+  font-family: 'Assistant', 'Segoe UI', sans-serif;
+  background: var(--bg-linen);
+  color: var(--ink-main);
+  line-height: 1.6;
+}
+
+h1, h2, h3, .brand-name { font-family: 'Frank Ruhl Libre', Georgia, serif; font-weight: 500; }
+
+.eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--brass-text);
+}
+
+/* ===== כפתורים ===== */
+.btn {
+  display: inline-block;
+  padding: 13px 26px;
+  font: 600 1rem 'Assistant', sans-serif;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.btn-brass { background: var(--brass); color: var(--bg-dark); }
+.btn-brass:hover { background: #C4A26C; }
+.btn-light { border-color: rgba(255, 255, 255, 0.5); color: #fff; }
+.btn-light:hover { background: #fff; color: var(--ink-main); }
+.btn-plain { background: none; border-color: var(--border-hair); color: var(--ink-main); }
+.btn-small { padding: 8px 18px; font-size: 0.95rem; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+a:focus-visible, button:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
